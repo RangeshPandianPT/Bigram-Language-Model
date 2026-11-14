@@ -162,3 +162,36 @@ The modern frontier of LLM development shifts focus from pure pretraining to pos
 
 ### 3. Clipped Surrogate Objective with Schulman KL Penalty ✅
 - Optimized with per-token probability ratios $\frac{\pi_\theta(x_t)}{\pi_{\text{old}}(x_t)}$, PPO-style clipping bounds $[1-\epsilon, 1+\epsilon]$, and unbiased per-token KL divergence regularization against a frozen reference model.
+
+---
+
+## 🚀 Level 9: Test-Time Compute (TTC) & Reasoning Search (o1 / DeepSeek-R1 Style) ✅ COMPLETED
+
+Modern frontier LLMs scale reasoning capabilities not just through parameters or training data, but by dynamically allocating compute at test time via search, process verification, self-consistency, and iterative self-correction.
+
+### 1. Process Supervision & Step-Level Verifier (PRM) ✅
+- **Why:** Outcome supervision rewards only the final result, allowing hallucinations in intermediate reasoning steps to go unpenalized. Process Reward Models (PRMs) evaluate each discrete thought step $s_t$.
+- **Features:**
+  - Automated step parsing (`ReasoningStepParser`) across explicit labels ('Step 1:'), numbered bullets, or semantic paragraphs.
+  - Step-level mathematical/arithmetic verification ($X \text{ op } Y = Z$) checking intermediate operations.
+  - Constructive self-doubt & reflection detection (rewards active error checking and backtracking).
+  - Loop and repetition penalties (detects degenerate or duplicate deductive loops).
+- **Status:** ✅ Implemented in `src/llm/reasoning_search.py` (`ProcessRewardModel`, `ReasoningStepParser`).
+
+### 2. Best-of-N Search with Outcome & Step Verifiers ✅
+- **Why:** Explores $N$ diverse stochastic rollouts for each prompt and ranks them using composite process and format reward scores to surface the highest quality reasoning chain.
+- **Status:** ✅ Implemented in `src/llm/reasoning_search.py` (`BestOfNSearcher`).
+
+### 3. Self-Consistency with Confidence-Weighted Majority Voting ✅
+- **Why:** Standard majority voting treats every rollout equally regardless of logical rigor. Confidence-weighted majority voting weights each candidate's vote by its cumulative PRM score and format validity.
+- **Status:** ✅ Implemented in `src/llm/reasoning_search.py` (`MajorityVotingAggregator`).
+
+### 4. Self-Correction & Refinement Loop ✅
+- **Why:** When reasoning errors or low verification scores are detected, the critic engine synthesizes an actionable feedback prompt to guide the model into correcting its own mistakes.
+- **Status:** ✅ Implemented in `src/llm/reasoning_search.py` (`SelfCorrectionEngine`).
+
+### 5. Tree-of-Thoughts / Step-Level Beam Search ✅
+- **Why:** Explores a tree of thoughts step-by-step, pruning flawed branches early to maximize compute efficiency.
+- **Status:** ✅ Implemented in `src/llm/reasoning_search.py` (`TreeOfThoughtsSearcher`).
+- **Interactive CLI & Benchmarks:** ✅ Demonstrated in `scripts/test_time_compute.py` and validated by `tests/test_reasoning_search.py`.
+
