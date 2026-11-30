@@ -29,7 +29,7 @@ To understand modern LLM internals by building them from scratch in PyTorch. Thi
 
 ### 🚀 Fine-Tuning, Alignment & Reasoning
 - **LoRA (Low-Rank Adaptation)**: Parameter-efficient fine-tuning script (`train_lora.py`) freezing base weights and injecting rank-decomposed matrices.
-- **Preference Alignment (DPO / ORPO)**: Scripts (`train_dpo.py`, `train_orpo.py`) to align models with human preferences using Direct Preference Optimization or the reference-model-free Odds Ratio Preference Optimization.
+- **Preference Alignment (DPO / ORPO / SimPO)**: Scripts (`train_dpo.py`, `train_orpo.py`, `train_simpo.py`) to align models with human preferences using Direct Preference Optimization, Odds Ratio Preference Optimization, or the state-of-the-art reference-free **Simple Preference Optimization (SimPO)** with length-normalized rewards and target margins $\gamma$.
 - **Reasoning Post-Training (DeepSeek-R1 GRPO)**: Reinforcement learning script (`train_grpo.py`) and module (`src/llm/grpo.py`) implementing Group Relative Policy Optimization. Replaces PPO's critic network with group-normalized advantages and rule-based verifiers (format `<think>`, accuracy, length).
 - **Test-Time Compute & Reasoning Search (o1 / DeepSeek-R1 style)**: Test-time compute scaling engine (`src/llm/reasoning_search.py`) and CLI runner (`scripts/test_time_compute.py`) featuring step-level Process Reward Models (PRMs), Best-of-N rollout selection, PRM confidence-weighted majority voting, iterative self-correction loops, and Tree-of-Thoughts beam search.
 - **ONNX Export**: Script (`export_onnx.py`) to export the PyTorch model for efficient cross-platform and edge device inference.
@@ -40,11 +40,12 @@ To understand modern LLM internals by building them from scratch in PyTorch. Thi
 | --- | --- |
 | `model.py` | Core Transformer: RMSNorm, RoPE, GQA, SwiGLU, KV Cache, MoE, MLA |
 | `train.py` | Training loop with AMP, LR scheduling, gradient clipping |
+| `train_simpo.py` | Reference-model-free Simple Preference Optimization (SimPO) with target margin |
 | `train_grpo.py` | DeepSeek-R1 style Group Relative Policy Optimization for reasoning |
-| `src/llm/reasoning_search.py` | Test-time compute engine: PRM, Best-of-N, Self-Correction, Tree-of-Thoughts |
-| `scripts/test_time_compute.py` | Interactive test-time compute search & benchmark CLI |
 | `train_orpo.py` | Reference-model-free Odds Ratio Preference Optimization |
 | `train_dpo.py` | Direct Preference Optimization pipeline |
+| `src/llm/simpo.py` | SimPO loss, length-normalized log-likelihood, and reward margin engine |
+| `src/llm/reasoning_search.py` | Test-time compute engine: PRM, Best-of-N, Self-Correction, Tree-of-Thoughts |
 | `config.py` | GPTConfig, TrainConfig, SamplingConfig dataclasses |
 | `generate.py` | CLI inference with advanced sampling |
 | `app.py` | 🌐 Gradio web demo |
@@ -103,6 +104,7 @@ Then open [http://localhost:7860](http://localhost:7860) in your browser.
 ## 🧪 Testing & Evaluation
 
 ```bash
+pytest tests/test_simpo.py            # Simple Preference Optimization (SimPO) loss, margin & step
 pytest tests/test_reasoning_search.py # Test-time compute: PRM scoring, Best-of-N, voting & self-correction
 pytest tests/test_grpo.py             # DeepSeek-R1 GRPO loss, advantage normalization & rewards
 pytest tests/test_orpo.py             # Odds Ratio Preference Optimization loss & step
