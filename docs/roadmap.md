@@ -195,3 +195,26 @@ Modern frontier LLMs scale reasoning capabilities not just through parameters or
 - **Status:** ✅ Implemented in `src/llm/reasoning_search.py` (`TreeOfThoughtsSearcher`).
 - **Interactive CLI & Benchmarks:** ✅ Demonstrated in `scripts/test_time_compute.py` and validated by `tests/test_reasoning_search.py`.
 
+---
+
+## 🚀 Level 10: Simple Preference Optimization (SimPO) ✅ COMPLETED
+
+The modern preference alignment frontier (ICML 2024 / NeurIPS 2024) overcomes the dual shortcomings of DPO (memory-heavy reference model and severe length bias) and ORPO (lack of an explicit probability target margin).
+
+### 1. Length-Normalized Implicit Reward Function ✅
+- **Why:** DPO computes sequence log probabilities as an unnormalized sum $\sum_{t=1}^{|y|} \log \pi_\theta(y_t \mid x, y_{<t})$, which inherently rewards overly verbose, rambling completions (length exploitation).
+- **Formulation:** SimPO directly aligns the implicit reward with average token log-likelihood:
+  $$r_{\text{SimPO}}(x, y) = \frac{\beta}{|y|} \sum_{i=1}^{|y|} \log \pi_\theta(y_i \mid x, y_{<i})$$
+- **Status:** ✅ Implemented in `src/llm/simpo.py` and `train_simpo.py`.
+
+### 2. Target Reward Margin Penalty ($\gamma$) ✅
+- **Why:** Standard preference optimization can reach zero loss gradients even when chosen and rejected completions remain insufficiently separated in reward space.
+- **Formulation:** Incorporates an explicit target margin parameter $\gamma > 0$:
+  $$\mathcal{L}_{\text{SimPO}} = - \mathbb{E}_{(x, y_w, y_l)} \left[ \log \sigma \left( r_{\text{SimPO}}(x, y_w) - r_{\text{SimPO}}(x, y_l) - \gamma \right) \right]$$
+- **Status:** ✅ Implemented in `src/llm/simpo.py` with margin accuracy tracking.
+
+### 3. Complete Reference-Model-Free Operation ✅
+- **Why:** DPO requires maintaining a frozen duplicate of the policy in GPU VRAM ($\pi_{\text{ref}}$). SimPO eliminates the reference model entirely, cutting memory usage by 50% while achieving higher AlpacaEval 2 and Arena-Hard win rates.
+- **Status:** ✅ Validated in `tests/test_simpo.py` and demonstrated in `train_simpo.py`.
+
+
